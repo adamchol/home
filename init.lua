@@ -160,7 +160,7 @@ require("lazy").setup({
 					:find()
 			end
 
-			vim.keymap.set("n", "<C-e>", function()
+			vim.keymap.set("n", "<C-h>", function()
 				toggle_telescope(harpoon:list())
 			end, { desc = "Open harpoon window" })
 
@@ -172,6 +172,7 @@ require("lazy").setup({
 			end, { desc = "Remove file from Harpoon" })
 			vim.keymap.set("n", "<leader>C", function()
 				harpoon:list():clear()
+				print("Harpoon cleared")
 			end, { desc = "Clear all files from Harpoon" })
 			vim.keymap.set("n", "<C-P>", function()
 				harpoon:list():prev()
