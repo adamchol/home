@@ -1,9 +1,5 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
-vim.keymap.set("n", "<leader>pv", function()
-	vim.cmd("w")
-	vim.cmd("Ex")
-end, { desc = "Open the File Explorer" })
 vim.keymap.set({ "n", "i", "v" }, "<C-s>", vim.cmd.w, { desc = "Save file" })
 vim.cmd([[
   augroup AutoSave
@@ -15,10 +11,10 @@ vim.cmd([[
 vim.keymap.set("n", "<leader>ee", "oif err != nil {}<left><CR><CR><up><Tab><Tab>return err<Esc>^w")
 --
 vim.opt.number = true
-vim.opt.relativenumber = true
+-- vim.opt.relativenumber = true
 vim.opt.mouse = "a"
 vim.opt.showmode = false
-vim.opt.clipboard = "unnamedplus"
+-- vim.opt.clipboard = "unnamedplus"
 vim.opt.breakindent = true
 vim.opt.tabstop = 4
 vim.opt.softtabstop = 4
@@ -49,10 +45,20 @@ vim.keymap.set("n", "<right>", '<cmd>echo "Use l to move!!"<CR>')
 vim.keymap.set("n", "<up>", '<cmd>echo "Use k to move!!"<CR>')
 vim.keymap.set("n", "<down>", '<cmd>echo "Use j to move!!"<CR>')
 --
-vim.keymap.set("n", "<C-h>", "<C-w><C-h>", { desc = "Move focus to the left window" })
-vim.keymap.set("n", "<C-l>", "<C-w><C-l>", { desc = "Move focus to the right window" })
-vim.keymap.set("n", "<C-j>", "<C-w><C-j>", { desc = "Move focus to the lower window" })
-vim.keymap.set("n", "<C-k>", "<C-w><C-k>", { desc = "Move focus to the upper window" })
+vim.keymap.set({ "n", "v" }, "<C-j>", "15j")
+vim.keymap.set({ "n", "v" }, "<C-k>", "15k")
+
+vim.keymap.set({ "n", "v" }, "<leader>y", '"+y', { noremap = true, silent = true })
+vim.keymap.set({ "n", "v" }, "<leader>p", '"+p', { noremap = true, silent = true })
+vim.keymap.set({ "n", "v" }, "<leader>P", '"+P', { noremap = true, silent = true })
+
+vim.keymap.set("n", "c", '"_c', { noremap = true, silent = true })
+vim.keymap.set("n", "C", '"_C', { noremap = true, silent = true })
+vim.keymap.set("n", "cc", '"_cc', { noremap = true, silent = true })
+vim.keymap.set("n", "s", '"_s', { noremap = true, silent = true })
+vim.keymap.set("n", "S", '"_S', { noremap = true, silent = true })
+vim.keymap.set("v", "c", '"_c', { noremap = true, silent = true })
+
 vim.api.nvim_create_autocmd("TextYankPost", {
 	desc = "Highlight when yanking (copying) text",
 	group = vim.api.nvim_create_augroup("kickstart-highlight-yank", { clear = true }),
@@ -66,8 +72,12 @@ if not vim.loop.fs_stat(lazypath) then
 	vim.fn.system({ "git", "clone", "--filter=blob:none", "--branch=stable", lazyrepo, lazypath })
 end ---@diagnostic disable-next-line: undefined-field
 vim.opt.rtp:prepend(lazypath)
---
---
+
+vim.filetype.add({
+	extension = {
+		jsonl = "json",
+	},
+})
 --
 --
 require("lazy").setup({
@@ -100,8 +110,47 @@ require("lazy").setup({
 			})
 		end,
 	},
+	---@type LazySpec
+	{
+		"mikavilpas/yazi.nvim",
+		event = "VeryLazy",
+		keys = {
+			-- 👇 in this section, choose your own keymappings!
+			{
+				"<leader>-",
+				"<cmd>Yazi<cr>",
+				desc = "Open yazi at the current file",
+			},
+			{
+				-- Open in the current working directory
+				"<leader>cw",
+				"<cmd>Yazi cwd<cr>",
+				desc = "Open the file manager in nvim's working directory",
+			},
+			{
+				-- NOTE: this requires a version of yazi that includes
+				-- https://github.com/sxyazi/yazi/pull/1305 from 2024-07-18
+				"<c-up>",
+				"<cmd>Yazi toggle<cr>",
+				desc = "Resume the last yazi session",
+			},
+		},
+		---@type YaziConfig
+		opts = {
+			-- if you want to open yazi instead of netrw, see below for more info
+			open_for_directories = true,
+			keymaps = {
+				show_help = "<f1>",
+			},
+		},
+	},
 	--
 	{ "numToStr/Comment.nvim", opts = {} },
+	{
+		"dccsillag/magma-nvim",
+		build = ":UpdateRemotePlugins",
+		lazy = false,
+	},
 	--
 	{
 		"lewis6991/gitsigns.nvim",
@@ -124,13 +173,13 @@ require("lazy").setup({
 			vim.fn["mkdp#util#install"]()
 		end,
 	},
-	{
-		"windwp/nvim-autopairs",
-		event = "InsertEnter",
-		config = true,
-		-- use opts = {} for passing setup options
-		-- this is equalent to setup({}) function
-	},
+	-- {
+	-- 	"windwp/nvim-autopairs",
+	-- 	event = "InsertEnter",
+	-- 	config = true,
+	-- 	-- use opts = {} for passing setup options
+	-- 	-- this is equalent to setup({}) function
+	-- },
 	{
 		"ThePrimeagen/harpoon",
 		branch = "harpoon2",
@@ -166,9 +215,11 @@ require("lazy").setup({
 
 			vim.keymap.set("n", "<leader>a", function()
 				harpoon:list():add()
+				print("Added to Harpoon")
 			end, { desc = "Add file to Harpoon" })
 			vim.keymap.set("n", "<leader>R", function()
 				harpoon:list():remove()
+				print("Removed item from Harpoon")
 			end, { desc = "Remove file from Harpoon" })
 			vim.keymap.set("n", "<leader>C", function()
 				harpoon:list():clear()
@@ -265,7 +316,7 @@ require("lazy").setup({
 	{
 		"neovim/nvim-lspconfig",
 		dependencies = {
-			{ "williamboman/mason.nvim", config = true },
+			{ "williamboman/mason.nvim", config = true, dependencies = { "jose-elias-alvarez/null-ls.nvim" } },
 			"williamboman/mason-lspconfig.nvim",
 			"WhoIsSethDaniel/mason-tool-installer.nvim",
 			{ "j-hui/fidget.nvim", opts = {} },
@@ -273,9 +324,49 @@ require("lazy").setup({
 		},
 		config = function()
 			--
-			--
-			--
-			--
+			local lsp = require("lspconfig")
+			local cmp_nvim_lsp = require("cmp_nvim_lsp")
+			local capabilities = cmp_nvim_lsp.default_capabilities()
+			local opts = { noremap = true, silent = true }
+			local on_attach = function(_, bufnr)
+				opts.buffer = bufnr
+
+				opts.desc = "Show line diagnostics"
+				vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float, opts)
+
+				opts.desc = "Show documentation for what is under cursor"
+				vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
+			end
+
+			lsp.ocamllsp.setup({
+				cmd = { "ocamllsp" },
+				filetypes = { "ocaml", "menhir", "interface", "ocamllex", "reason", "dune" },
+				root_dir = lsp.util.root_pattern(
+					"*.opam",
+					"esy.json",
+					"package.json",
+					".git",
+					"dune-project",
+					"dune-workspace"
+				),
+			})
+
+			lsp.zls.setup({
+				cmd = { "zls" },
+				filetypes = { "zig" },
+				root_dir = lsp.util.root_pattern(".git", "build.zig"),
+			})
+
+			lsp.clangd.setup({
+				cmd = { "clangd" },
+				filetypes = { "c", "cpp", "h" },
+				root_dir = lsp.util.root_pattern(".git", "build", "CMakeLists.txt"),
+			})
+
+			lsp["sourcekit"].setup({
+				capabilities = capabilities,
+				on_attach = on_attach,
+			})
 			--
 			--
 			vim.api.nvim_create_autocmd("LspAttach", {
@@ -410,7 +501,8 @@ require("lazy").setup({
 			end,
 			formatters_by_ft = {
 				lua = { "stylua" },
-				--
+				ocaml = { "ocamlformat" },
+				nix = { "alejandra" },
 			},
 		},
 	},
