@@ -7,7 +7,12 @@
     vim
   ];
 
-  nix.settings.experimental-features = "nix-command flakes";
+  nix.settings = {
+    experimental-features = "nix-command flakes";
+    trusted-users = ["adam"];
+    extra-trusted-users = ["adam"];
+    builders = "ssh://orb-nix?ssh-key=/Users/adam/.orbstack/ssh/id_ed25519 aarch64-linux";
+  };
 
   programs.zsh.enable = true;
 

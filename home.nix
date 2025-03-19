@@ -1,7 +1,26 @@
-{pkgs, ...}: {
+{
+  pkgs,
+  lib,
+  ...
+}: {
   home.stateVersion = "24.11";
 
-  home.packages = with pkgs; [alejandra devenv ffmpeg_7 yazi httpie skopeo];
+  home.packages = with pkgs; [
+    alejandra
+    devenv
+    ffmpeg_7
+    yazi
+    rsync
+    tshark
+    yq
+    htop
+
+    # TODO: move k8s stuff to programs
+    kubectl
+    kubelogin-oidc
+    kubectl-cnpg
+    kubecolor
+  ];
   programs = {
     home-manager.enable = true;
 
@@ -15,12 +34,22 @@
       shellAliases = {
         nv = "nvim";
         gs = "git status";
+        kc = "kubecolor";
+        ts = "tailscale";
+        ls = "ls --color=auto";
         edithome = "nvim /etc/nix-darwin/home.nix";
         ffplay = "ffplay -autoexit -nodisp";
         py = "python3";
         dunew = "dune build -w";
         dunex = "dune exec";
+        tailscale = "/Applications/Tailscale.app/Contents/MacOS/Tailscale";
       };
+
+      initExtra = ''
+        devlimits() { ulimit -n 65000 -s 25000 && ulimit -a; }
+
+        compdef kubecolor=kubectl
+      '';
     };
 
     git = {
@@ -57,12 +86,6 @@
 
     gh = {
       enable = true;
-    };
-
-    # This should not be here
-    go = {
-      enable = true;
-      goPath = "development/go";
     };
 
     awscli = {
