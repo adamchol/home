@@ -7,6 +7,7 @@
     vim
   ];
 
+  nix.distributedBuilds = true;
   nix.settings = {
     experimental-features = "nix-command flakes";
     trusted-users = ["adam"];

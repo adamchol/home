@@ -14,6 +14,9 @@
     tshark
     yq
     htop
+    ripgrep
+    watch
+    skhd
 
     # TODO: move k8s stuff to programs
     kubectl
@@ -37,7 +40,8 @@
         kc = "kubecolor";
         ts = "tailscale";
         ls = "ls --color=auto";
-        edithome = "nvim /etc/nix-darwin/home.nix";
+        conf = "nvim /etc/nix-darwin";
+        rconf = "darwin-rebuild switch";
         ffplay = "ffplay -autoexit -nodisp";
         py = "python3";
         dunew = "dune build -w";
@@ -45,11 +49,12 @@
         tailscale = "/Applications/Tailscale.app/Contents/MacOS/Tailscale";
       };
 
-      initExtra = ''
-        devlimits() { ulimit -n 65000 -s 25000 && ulimit -a; }
+      initExtra = builtins.readFile ./extra.sh;
+    };
 
-        compdef kubecolor=kubectl
-      '';
+    tmux = {
+      enable = true;
+      extraConfig = builtins.readFile ./tmux-extra.conf;
     };
 
     git = {
