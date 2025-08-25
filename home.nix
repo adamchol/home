@@ -3,10 +3,29 @@
   lib,
   ...
 }: {
-  home.stateVersion = "24.11";
+  home.stateVersion = "25.05";
+
+  nix.registry.flaket = {
+    exact = true;
+    to = {
+      owner = "adamchol";
+      repo = "flaket";
+      rev = "36598ec19194361c7d747bdd3ab01da9bac9834c";
+      type = "github";
+    };
+  };
 
   home.packages = with pkgs; [
+    # global formatters and LSPs
     alejandra
+    stylua
+    prettierd
+    lua-language-server
+    typescript-language-server
+    tailwindcss-language-server
+    vscode-langservers-extracted
+    postgres-lsp
+
     devenv
     ffmpeg_7
     yazi
@@ -17,12 +36,23 @@
     ripgrep
     watch
     skhd
+    gnugrep
+    fzf
+    bat
+    graphicsmagick
+    wget
+    imgcat
+    nixos-rebuild
+    grpcurl
 
-    # TODO: move k8s stuff to programs
     kubectl
     kubelogin-oidc
     kubectl-cnpg
     kubecolor
+    minikube
+
+    # better utils
+    coreutils
   ];
   programs = {
     home-manager.enable = true;
@@ -32,7 +62,7 @@
       oh-my-zsh = {
         enable = true;
         theme = "robbyrussell";
-        plugins = ["git" "aliases"];
+        plugins = ["aliases"];
       };
       shellAliases = {
         nv = "nvim";
@@ -41,20 +71,33 @@
         ts = "tailscale";
         ls = "ls --color=auto";
         conf = "nvim /etc/nix-darwin";
-        rconf = "darwin-rebuild switch";
+        rconf = "sudo darwin-rebuild switch";
         ffplay = "ffplay -autoexit -nodisp";
         py = "python3";
+        clear = "clear && printf '\\e[3J'";
         dunew = "dune build -w";
         dunex = "dune exec";
+        duneb = "dune build";
+        dunebr = "dune build --release";
         tailscale = "/Applications/Tailscale.app/Contents/MacOS/Tailscale";
       };
 
       initExtra = builtins.readFile ./extra.sh;
     };
 
-    tmux = {
+    starship = {
       enable = true;
-      extraConfig = builtins.readFile ./tmux-extra.conf;
+      settings = {
+        add_newline = false;
+        format = lib.concatStrings [
+          "$username"
+          "$hostname"
+          "$directory"
+          "$ocaml"
+          "$git_branch"
+          "$git_status"
+        ];
+      };
     };
 
     git = {
@@ -87,6 +130,9 @@
       enableZshIntegration = true;
       nix-direnv.enable = true;
       silent = true;
+      config = {
+        log_format = "-";
+      };
     };
 
     gh = {

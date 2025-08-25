@@ -6,4 +6,10 @@ cplocal() {
 	echo "Copied $addr to clipboard"
 }
 
+glast() {
+	hash=$(git show --pretty=%H | head -n 1 | tr -d '\n')
+	printf "%s" $hash | pbcopy
+	printf "%s copied to clipboard\n" $hash
+}
+
 compdef kubecolor=kubectl

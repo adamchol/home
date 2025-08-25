@@ -7,13 +7,41 @@
     vim
   ];
 
-  nix.distributedBuilds = true;
-  nix.settings = {
-    experimental-features = "nix-command flakes";
-    trusted-users = ["adam"];
-    extra-trusted-users = ["adam"];
-    builders = "ssh://orb-nix?ssh-key=/Users/adam/.orbstack/ssh/id_ed25519 aarch64-linux";
+  nix = {
+    distributedBuilds = true;
+    settings = {
+      experimental-features = "nix-command flakes pipe-operators";
+      trusted-users = ["adam"];
+      extra-trusted-users = ["adam"];
+      builders = "ssh://orb-nix?ssh-key=/Users/adam/.orbstack/ssh/id_ed25519 aarch64-linux";
+      sandbox = false;
+    };
+
+    buildMachines = let
+      systems = ["x86_64-linux" "aarch64-linux" "armv7l-linux"];
+    in
+      map (system: {
+        hostName = "eu.nixbuild.net";
+        sshKey = "/Users/adam/.ssh/id_ed25519";
+        supportedFeatures = ["benchmark" "big-parallel"];
+        maxJobs = 100;
+        inherit system;
+      })
+      systems;
   };
+
+  programs.ssh.extraConfig = ''
+    Host orb-nix
+      HostName 127.0.0.1
+      User default
+      Port 32222
+      IdentityFile ~/.orbstack/ssh/id_ed25519
+
+    Host cibox
+      HostName 157.180.10.135
+      User root
+      IdentityFile /Users/adam/.ssh/id_ed25519
+  '';
 
   programs.zsh.enable = true;
 
