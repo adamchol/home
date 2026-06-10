@@ -1,17 +1,27 @@
-{
+{numtide-llms}: {
   pkgs,
   lib,
   ...
 }: {
   home.stateVersion = "25.05";
 
-  nix.registry.flaket = {
-    exact = true;
-    to = {
-      owner = "adamchol";
-      repo = "flaket";
-      rev = "36598ec19194361c7d747bdd3ab01da9bac9834c";
-      type = "github";
+  nix.registry = {
+    flaket = {
+      exact = true;
+      to = {
+        owner = "adamchol";
+        repo = "flaket";
+        rev = "32a900af37c21fddc2aa3f0033d70fa6f0bf7fed";
+        type = "github";
+      };
+    };
+
+    eio = {
+      exact = true;
+      to = {
+        type = "path";
+        path = "/private/etc/nix-darwin/flakes/eio";
+      };
     };
   };
 
@@ -35,7 +45,6 @@
     htop
     ripgrep
     watch
-    skhd
     gnugrep
     fzf
     bat
@@ -44,6 +53,8 @@
     imgcat
     nixos-rebuild
     grpcurl
+    grpcui
+    mkcert
 
     kubectl
     kubelogin-oidc
@@ -53,6 +64,10 @@
 
     # better utils
     coreutils
+
+    codex
+    devenv
+    numtide-llms.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
   ];
   programs = {
     home-manager.enable = true;
@@ -76,40 +91,52 @@
         py = "python3";
         clear = "clear && printf '\\e[3J'";
         dunew = "dune build -w";
+        dunetui = "dune build -w --display tui";
         dunex = "dune exec";
         duneb = "dune build";
         dunebr = "dune build --release";
         tailscale = "/Applications/Tailscale.app/Contents/MacOS/Tailscale";
+        dr = "direnv reload";
       };
 
-      initExtra = builtins.readFile ./extra.sh;
+      initContent = builtins.readFile ./extra.sh;
     };
 
     starship = {
       enable = true;
       settings = {
         add_newline = false;
-        format = lib.concatStrings [
-          "$username"
-          "$hostname"
-          "$directory"
-          "$ocaml"
-          "$git_branch"
-          "$git_status"
-        ];
+        format = let
+          options = lib.concatStrings [
+            "$username"
+            "$hostname"
+            "$directory"
+            "$git_branch"
+            "$git_status"
+          ];
+        in ''
+          ${options}
+          [└─> ](bold fg:14)
+        '';
       };
+    };
+
+    patdiff = {
+      enable = true;
+      enableGitIntegration = true;
     };
 
     git = {
       enable = true;
-      userName = "Adam Cholewiński";
-      userEmail = "me@adamchol.com";
 
-      aliases = {
-        co = "checkout";
-      };
-
-      extraConfig = {
+      settings = {
+        alias = {
+          co = "checkout";
+        };
+        user = {
+          name = "Adam Cholewiński";
+          email = "me@adamchol.com";
+        };
         init.defaultBranch = "master";
         core = {
           editor = "nvim";
@@ -117,6 +144,7 @@
         };
         pull.rebase = true;
         rebase.autoStash = true;
+        advice.mergeConflict = false;
       };
     };
 
@@ -153,7 +181,33 @@
         "services prod" = {
           s3 = "\n  endpoint_url = http://pl-3--s3.goat-betta.ts.net";
         };
+
+        "sso-session dialo" = {
+          sso_start_url = "https://dialo.awsapps.com/start";
+          sso_region = "eu-central-1";
+          sso_registration_scopes = "sso:account:access";
+        };
+
+        "profile dialo" = {
+          sso_session = "dialo";
+          sso_account_id = "670679757284";
+          sso_role_name = "PowerUserAccess";
+          region = "eu-central-1";
+          output = "json";
+        };
       };
+    };
+  };
+
+  services = {
+    skhd = {
+      enable = true;
+      config = ''
+        cmd + ctrl - w : open -a "Google Chrome"
+        cmd + ctrl - e : osascript -e 'tell application "iTerm" to activate'
+        cmd + ctrl - s : open -a "Spotify"
+        cmd + ctrl - p : open -a "Postico 2"
+      '';
     };
   };
 }

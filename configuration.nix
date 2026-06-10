@@ -46,10 +46,11 @@
   programs.zsh.enable = true;
 
   system.configurationRevision = flake_self.rev or flake_self.dirtyRev or null;
-
   system.stateVersion = 6;
+  system.primaryUser = "adam";
 
   nixpkgs.hostPlatform = "aarch64-darwin";
+  nixpkgs.config.allowUnfree = true;
 
   users.users.adam = {
     name = "adam";

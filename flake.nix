@@ -2,17 +2,19 @@
   description = "nix-darwin system flake";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-25.05-darwin";
-    nix-darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-25.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-25.11-darwin";
+    nix-darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-25.11";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
-    home-manager.url = "github:nix-community/home-manager";
+    home-manager.url = "github:nix-community/home-manager/release-25.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
+    numtide-llms.url = "github:numtide/llm-agents.nix";
   };
 
   outputs = {
     self,
     nix-darwin,
     home-manager,
+    numtide-llms,
     ...
   }: let
     flake_self = self;
@@ -25,7 +27,7 @@
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
           home-manager.backupFileExtension = "before-home-manager";
-          home-manager.users.adam = import ./home.nix;
+          home-manager.users.adam = import ./home.nix {inherit numtide-llms;};
         }
       ];
       specialArgs = {inherit flake_self;};
