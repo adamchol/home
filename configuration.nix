@@ -36,11 +36,6 @@
       User default
       Port 32222
       IdentityFile ~/.orbstack/ssh/id_ed25519
-
-    Host cibox
-      HostName 157.180.10.135
-      User root
-      IdentityFile /Users/adam/.ssh/id_ed25519
   '';
 
   programs.zsh.enable = true;
