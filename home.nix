@@ -3,7 +3,7 @@
   lib,
   ...
 }: {
-  home.stateVersion = "25.05";
+  home.stateVersion = "26.05";
 
   nix.registry = {
     flaket = {
@@ -55,6 +55,8 @@
     grpcurl
     grpcui
     mkcert
+    duckdb
+    neovim
 
     kubectl
     kubelogin-oidc
@@ -69,6 +71,8 @@
     devenv
     numtide-llms.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
   ];
+
+  home.sessionVariables.EDITOR = "nvim";
   programs = {
     home-manager.enable = true;
 
@@ -146,11 +150,6 @@
         rebase.autoStash = true;
         advice.mergeConflict = false;
       };
-    };
-
-    neovim = {
-      enable = true;
-      defaultEditor = true;
     };
 
     direnv = {
