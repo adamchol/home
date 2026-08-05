@@ -1,23 +1,12 @@
 return {
+	{ "uga-rosa/ccc.nvim", opts = {
+		highlighter = {
+			auto_enable = true,
+			lsp = true,
+		},
+	} },
 	"tpope/vim-sleuth",
 	"tpope/vim-fugitive",
-	{
-		"folke/which-key.nvim",
-		event = "VimEnter",
-		config = function()
-			require("which-key").setup({ delay = 1000 })
-
-			require("which-key").add({
-				{ "<leader>c", group = "[C]ode" },
-				{ "<leader>d", group = "[D]ocument" },
-				{ "<leader>r", group = "[R]ename" },
-				{ "<leader>s", group = "[S]earch" },
-				{ "<leader>w", group = "[W]orkspace" },
-				{ "<leader>t", group = "[T]oggle" },
-				{ "<leader>h", group = "Git [H]unk", mode = { "n", "v" } },
-			})
-		end,
-	},
 	{
 		"lewis6991/gitsigns.nvim",
 		opts = {
@@ -84,7 +73,6 @@ return {
 			vim.keymap.set("n", "<leader>sk", builtin.keymaps, { desc = "[S]earch [K]eymaps" })
 			vim.keymap.set("n", "<leader>sf", builtin.find_files, { desc = "[S]earch [F]iles" })
 			vim.keymap.set("n", "<leader>ss", builtin.builtin, { desc = "[S]earch [S]elect Telescope" })
-			vim.keymap.set("n", "<leader>sw", builtin.grep_string, { desc = "[S]earch current [W]ord" })
 			vim.keymap.set("n", "<leader>sg", builtin.live_grep, { desc = "[S]earch by [G]rep" })
 			vim.keymap.set("n", "<leader>sd", builtin.diagnostics, { desc = "[S]earch [D]iagnostics" })
 			vim.keymap.set("n", "<leader>sr", builtin.resume, { desc = "[S]earch [R]esume" })
@@ -110,6 +98,7 @@ return {
 	},
 	{
 		"folke/tokyonight.nvim",
+		commit = "45d22cf0e1b93476d3b6d362d720412b3d34465c",
 		priority = 1000,
 		init = function()
 			vim.cmd.colorscheme("tokyonight-night")
@@ -123,4 +112,51 @@ return {
 		opts = { signs = false },
 	},
 	{ "projekt0n/github-nvim-theme", name = "github-theme" },
+	{
+		"ej-shafran/compile-mode.nvim",
+		version = "^5.0.0",
+		dependencies = {
+			"nvim-lua/plenary.nvim",
+			{ "m00qek/baleia.nvim", tag = "v1.3.0" },
+		},
+		config = function()
+			---@type CompileModeOpts
+			vim.g.compile_mode = {
+				default_command = "",
+				input_word_completion = true,
+				baleia_setup = function()
+					vim.g.baleia = require("baleia").setup({})
+					vim.api.nvim_create_autocmd({ "BufWinEnter" }, {
+						pattern = "*.txt",
+						callback = function()
+							vim.g.baleia.automatically(vim.api.nvim_get_current_buf())
+						end,
+					})
+				end,
+				bang_expansion = true,
+				auto_jump_to_first_error = true,
+				ask_to_interrupt = false,
+				recompile_no_fail = true,
+			}
+
+			local api = require("compile-mode")
+
+			vim.keymap.set("n", "<leader>R", api.recompile, { desc = "compile-mode.nvim: Recompile command" })
+			vim.keymap.set(
+				"n",
+				"<leader>I",
+				api.interrupt,
+				{ desc = "compile-mode.nvim: Interrupt current compile process" }
+			)
+		end,
+	},
+	{
+		"iamcco/markdown-preview.nvim",
+		cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
+		build = "cd app && nix run nixpkgs#yarn install",
+		init = function()
+			vim.g.mkdp_filetypes = { "markdown" }
+		end,
+		ft = { "markdown" },
+	},
 }

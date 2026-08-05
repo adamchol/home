@@ -9,6 +9,10 @@ vim.cmd([[
 vim.filetype.add({
 	extension = {
 		jsonl = "json",
+		jinja = "jinja",
+		jinja2 = "jinja",
+		j2 = "jinja",
+		njk = "nunjucks",
 	},
 })
 vim.api.nvim_create_autocmd("TextYankPost", {

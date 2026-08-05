@@ -1,4 +1,4 @@
-vim.opt.number = true
+vim.opt.number = false
 vim.opt.mouse = "a"
 vim.opt.showmode = true
 vim.opt.breakindent = true
@@ -20,3 +20,4 @@ vim.opt.guicursor = "i:block"
 vim.opt.cursorline = false
 vim.opt.scrolloff = 10
 vim.opt.hlsearch = true
+vim.opt.termguicolors = true

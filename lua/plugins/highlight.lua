@@ -15,6 +15,7 @@ return {
 				"vimdoc",
 				"kotlin",
 				"ocaml",
+				"rust",
 			},
 			auto_install = true,
 			highlight = {
@@ -26,7 +27,8 @@ return {
 			require("nvim-treesitter.install").prefer_git = true
 			---@diagnostic disable-next-line: missing-fields
 			require("nvim-treesitter.configs").setup(opts)
-			--
+			require("ts_predicates_fix")
+			vim.treesitter.language.register("jinja", { "jinja", "nunjucks" })
 		end,
 	},
 }
