@@ -27,7 +27,7 @@
 
   home.packages = with pkgs; [
     # global formatters and LSPs
-    alejandra
+    nixfmt
     stylua
     prettierd
     lua-language-server
