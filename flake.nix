@@ -7,30 +7,41 @@
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
     home-manager.url = "github:nix-community/home-manager/release-26.05";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
+    nixvim.url = "github:nix-community/nixvim/nixos-26.05";
+    nixvim.inputs.nixpkgs.follows = "nixpkgs";
     numtide-llms.url = "github:numtide/llm-agents.nix";
   };
 
-  outputs = {
-    self,
-    nix-darwin,
-    home-manager,
-    numtide-llms,
-    ...
-  }: let
-    flake_self = self;
-  in {
-    darwinConfigurations."MacDonald" = nix-darwin.lib.darwinSystem {
-      modules = [
-        ./configuration.nix
-        home-manager.darwinModules.home-manager
-        {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.backupFileExtension = "before-home-manager";
-          home-manager.users.adam = import ./home.nix {inherit numtide-llms;};
-        }
-      ];
-      specialArgs = {inherit flake_self;};
+  outputs =
+    {
+      self,
+      nix-darwin,
+      home-manager,
+      nixvim,
+      numtide-llms,
+      ...
+    }:
+    let
+      flake_self = self;
+    in
+    {
+      # Standalone build of the editor for quick testing: nix run .#nvim
+      # packages."aarch64-darwin".nvim = nixvim.legacyPackages."aarch64-darwin".makeNixvimWithModule {
+      #   module = ./nixvim-config.nix;
+      # };
+
+      darwinConfigurations."MacDonald" = nix-darwin.lib.darwinSystem {
+        modules = [
+          ./configuration.nix
+          home-manager.darwinModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.backupFileExtension = "before-home-manager";
+            home-manager.users.adam = import ./home.nix { inherit numtide-llms; };
+          }
+        ];
+        specialArgs = { inherit flake_self; };
+      };
     };
-  };
 }

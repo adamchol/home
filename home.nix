@@ -1,8 +1,15 @@
-{numtide-llms}: {
+{
+  numtide-llms,
+  # nixvim,
+}:
+{
   pkgs,
   lib,
   ...
-}: {
+}:
+{
+  # imports = [ nixvim.homeManagerModules.nixvim ];
+
   home.stateVersion = "26.05";
 
   nix.registry = {
@@ -76,12 +83,18 @@
   programs = {
     home-manager.enable = true;
 
+    # nixvim = {
+    #   enable = true;
+    #   defaultEditor = true;
+    #   imports = [ ./nixvim-config.nix ];
+    # };
+
     zsh = {
       enable = true;
       oh-my-zsh = {
         enable = true;
         theme = "robbyrussell";
-        plugins = ["aliases"];
+        plugins = [ "aliases" ];
       };
       shellAliases = {
         nv = "nvim";
@@ -110,18 +123,20 @@
       enable = true;
       settings = {
         add_newline = false;
-        format = let
-          options = lib.concatStrings [
-            "$username"
-            "$hostname"
-            "$directory"
-            "$git_branch"
-            "$git_status"
-          ];
-        in ''
-          ${options}
-          [└─> ](bold fg:14)
-        '';
+        format =
+          let
+            options = lib.concatStrings [
+              "$username"
+              "$hostname"
+              "$directory"
+              "$git_branch"
+              "$git_status"
+            ];
+          in
+          ''
+            ${options}
+            [└─> ](bold fg:14)
+          '';
       };
     };
 

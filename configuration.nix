@@ -2,7 +2,8 @@
   pkgs,
   flake_self,
   ...
-}: {
+}:
+{
   environment.systemPackages = with pkgs; [
     vim
   ];
@@ -11,23 +12,30 @@
     distributedBuilds = true;
     settings = {
       experimental-features = "nix-command flakes pipe-operators";
-      trusted-users = ["adam"];
-      extra-trusted-users = ["adam"];
+      trusted-users = [ "adam" ];
+      extra-trusted-users = [ "adam" ];
       builders = "ssh://orb-nix?ssh-key=/Users/adam/.orbstack/ssh/id_ed25519 aarch64-linux";
       sandbox = false;
     };
 
-    buildMachines = let
-      systems = ["x86_64-linux" "aarch64-linux" "armv7l-linux"];
-    in
+    buildMachines =
+      let
+        systems = [
+          "x86_64-linux"
+          "aarch64-linux"
+          "armv7l-linux"
+        ];
+      in
       map (system: {
         hostName = "eu.nixbuild.net";
         sshKey = "/Users/adam/.ssh/id_ed25519";
-        supportedFeatures = ["benchmark" "big-parallel"];
+        supportedFeatures = [
+          "benchmark"
+          "big-parallel"
+        ];
         maxJobs = 100;
         inherit system;
-      })
-      systems;
+      }) systems;
   };
 
   programs.ssh.extraConfig = ''
