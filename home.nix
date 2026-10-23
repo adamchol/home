@@ -83,6 +83,7 @@ in {
     numtide-llms.packages.${pkgs.stdenv.hostPlatform.system}.codex
     numtide-llms.packages.${pkgs.stdenv.hostPlatform.system}.pi
     packages.vastai-up
+    packages.cf
     vast-cli.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
