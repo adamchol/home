@@ -16,6 +16,10 @@
       extra-trusted-users = [ "adam" ];
       builders = "ssh://orb-nix?ssh-key=/Users/adam/.orbstack/ssh/id_ed25519 aarch64-linux";
       sandbox = false;
+      extra-substituters = [ "https://cache.numtide.com" ];
+      extra-trusted-public-keys = [
+        "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+      ];
     };
 
     buildMachines =

@@ -10,6 +10,8 @@
     nixvim.url = "github:nix-community/nixvim/nixos-26.05";
     nixvim.inputs.nixpkgs.follows = "nixpkgs";
     numtide-llms.url = "github:numtide/llm-agents.nix";
+    vast-cli.url = "github:dialohq/vast-cli.nix/69269ebd7fbaf9cee0169aae58af89e352392483";
+    vast-cli.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -19,6 +21,7 @@
       home-manager,
       nixvim,
       numtide-llms,
+      vast-cli,
       ...
     }:
     let
@@ -26,9 +29,9 @@
     in
     {
       # Standalone build of the editor for quick testing: nix run .#nvim
-      # packages."aarch64-darwin".nvim = nixvim.legacyPackages."aarch64-darwin".makeNixvimWithModule {
-      #   module = ./nixvim-config.nix;
-      # };
+      packages."aarch64-darwin".nvim = nixvim.legacyPackages."aarch64-darwin".makeNixvimWithModule {
+        module = ./nixvim-config.nix;
+      };
 
       darwinConfigurations."MacDonald" = nix-darwin.lib.darwinSystem {
         modules = [
@@ -38,7 +41,7 @@
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.backupFileExtension = "before-home-manager";
-            home-manager.users.adam = import ./home.nix { inherit numtide-llms; };
+            home-manager.users.adam = import ./home.nix { inherit numtide-llms vast-cli; };
           }
         ];
         specialArgs = { inherit flake_self; };

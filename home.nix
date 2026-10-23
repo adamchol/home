@@ -1,13 +1,14 @@
 {
   numtide-llms,
+  vast-cli,
   # nixvim,
-}:
-{
+}: {
   pkgs,
   lib,
   ...
-}:
-{
+}: let
+  packages = pkgs.callPackage ./packages.nix {inherit pkgs vast-cli;};
+in {
   # imports = [ nixvim.homeManagerModules.nixvim ];
 
   home.stateVersion = "26.05";
@@ -18,7 +19,7 @@
       to = {
         owner = "adamchol";
         repo = "flaket";
-        rev = "32a900af37c21fddc2aa3f0033d70fa6f0bf7fed";
+        rev = "d0d36c517410d78b969e67b8f85f586c7e8e63ad";
         type = "github";
       };
     };
@@ -34,7 +35,7 @@
 
   home.packages = with pkgs; [
     # global formatters and LSPs
-    nixfmt
+    alejandra
     stylua
     prettierd
     lua-language-server
@@ -50,6 +51,7 @@
     tshark
     yq
     htop
+    btop
     ripgrep
     watch
     gnugrep
@@ -64,6 +66,8 @@
     mkcert
     duckdb
     neovim
+    nodejs_24
+    clickhouse
 
     kubectl
     kubelogin-oidc
@@ -74,9 +78,12 @@
     # better utils
     coreutils
 
-    codex
     devenv
     numtide-llms.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
+    numtide-llms.packages.${pkgs.stdenv.hostPlatform.system}.codex
+    numtide-llms.packages.${pkgs.stdenv.hostPlatform.system}.pi
+    packages.vastai-up
+    vast-cli.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   home.sessionVariables.EDITOR = "nvim";
@@ -94,7 +101,7 @@
       oh-my-zsh = {
         enable = true;
         theme = "robbyrussell";
-        plugins = [ "aliases" ];
+        plugins = ["aliases"];
       };
       shellAliases = {
         nv = "nvim";
@@ -123,20 +130,18 @@
       enable = true;
       settings = {
         add_newline = false;
-        format =
-          let
-            options = lib.concatStrings [
-              "$username"
-              "$hostname"
-              "$directory"
-              "$git_branch"
-              "$git_status"
-            ];
-          in
-          ''
-            ${options}
-            [└─> ](bold fg:14)
-          '';
+        format = let
+          options = lib.concatStrings [
+            "$username"
+            "$hostname"
+            "$directory"
+            "$git_branch"
+            "$git_status"
+          ];
+        in ''
+          ${options}
+          [└─> ](bold fg:14)
+        '';
       };
     };
 
