@@ -40,6 +40,8 @@ in {
     prettierd
     lua-language-server
     typescript-language-server
+    typescript
+    astro-language-server
     tailwindcss-language-server
     vscode-langservers-extracted
     postgres-lsp
@@ -89,7 +91,10 @@ in {
     vast-cli.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
-  home.sessionVariables.EDITOR = "nvim";
+  home.sessionVariables = {
+    EDITOR = "nvim";
+    TSDK = "${pkgs.typescript}/lib/node_modules/typescript/lib";
+  };
   programs = {
     home-manager.enable = true;
 
