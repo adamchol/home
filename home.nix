@@ -1,15 +1,17 @@
 {
   numtide-llms,
   vast-cli,
-  # nixvim,
+  aws-google-oidc,
+  dirigent,
 }: {
   pkgs,
   lib,
   ...
 }: let
   packages = pkgs.callPackage ./packages.nix {inherit pkgs vast-cli;};
+  system = pkgs.stdenv.hostPlatform.system;
 in {
-  # imports = [ nixvim.homeManagerModules.nixvim ];
+  imports = [ dirigent.homeManagerModules.dirigent-host ];
 
   home.stateVersion = "26.05";
 
@@ -72,6 +74,8 @@ in {
     bun
     clickhouse
     _1password-cli
+    google-cloud-sdk
+    dirigent.packages.${system}.cli
 
     kubectl
     kubelogin-oidc
@@ -83,9 +87,9 @@ in {
     coreutils
 
     devenv
-    numtide-llms.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
-    numtide-llms.packages.${pkgs.stdenv.hostPlatform.system}.codex
-    numtide-llms.packages.${pkgs.stdenv.hostPlatform.system}.pi
+    numtide-llms.packages.${system}.claude-code
+    numtide-llms.packages.${system}.codex
+    numtide-llms.packages.${system}.pi
     packages.vastai-up
     packages.cf
     vast-cli.packages.${pkgs.stdenv.hostPlatform.system}.default
@@ -198,15 +202,11 @@ in {
       enable = true;
 
       settings = {
-        "default" = {
-          aws_access_key_id = "any";
-          aws_secret_access_key = "any";
-          s3 = "\n  max_concurrent_requests = 20\n  max_queue_size = 10000\n  multipart_threshold = 64MB\n  multipart_chunksize = 16MB\n  max_bandwidth = 50MB/s\n  use_accelerate_endpoint = false\n  addressing_style = path";
-          services = "prod";
-        };
-
-        "services prod" = {
-          s3 = "\n  endpoint_url = http://pl-3--s3.goat-betta.ts.net";
+        default = {
+          region = "eu-central-1";
+          endpoint_url = "https://s3.int.dialo.ai";
+          credential_process = "${aws-google-oidc.packages.${system}.default}/bin/aws-google-oidc --profile default --region eu-central-1 --role-arn arn:aws:iam::RGW00000000000000000:role/operator --impersonate-service-account ceph-users@dialo-pl.iam.gserviceaccount.com --audience ceph-rgw --sts-endpoint-url https://s3.int.dialo.ai --log-file /tmp/aws-oidc-helper.log --verbose";
+          s3 = "\n  addressing_style = path";
         };
 
         "sso-session dialo" = {
@@ -236,6 +236,14 @@ in {
         cmd + ctrl - p : open -a "Postico 2"
         cmd + ctrl - c : open -a "Claude"
       '';
+    };
+
+    dirigent-host = {
+      enable = true;
+      url = "https://dirigent.adamchol.com";
+      roots = [ "~/adamchol/master" ];
+      slots = 1;
+      players = "http://dirigent-control.caracal-piano.ts.net:8091";
     };
   };
 }

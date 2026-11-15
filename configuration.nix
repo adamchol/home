@@ -14,12 +14,12 @@
       experimental-features = "nix-command flakes pipe-operators";
       trusted-users = [ "adam" ];
       extra-trusted-users = [ "adam" ];
-      builders = "ssh://orb-nix?ssh-key=/Users/adam/.orbstack/ssh/id_ed25519 aarch64-linux";
       sandbox = false;
       extra-substituters = [ "https://cache.numtide.com" ];
       extra-trusted-public-keys = [
         "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       ];
+      builders-use-substitutes = true;
     };
 
     buildMachines =
@@ -32,7 +32,7 @@
       in
       map (system: {
         hostName = "eu.nixbuild.net";
-        sshKey = "/Users/adam/.ssh/id_ed25519";
+        sshKey = "/Users/adam/.ssh/nixbuild";
         supportedFeatures = [
           "benchmark"
           "big-parallel"
@@ -48,7 +48,18 @@
       User default
       Port 32222
       IdentityFile ~/.orbstack/ssh/id_ed25519
+
+    Host eu.nixbuild.net
+    ServerAliveInterval 60
+    IdentityFile /path/to/your/private/key
   '';
+
+  programs.ssh.knownHosts = {
+    nixbuild = {
+      hostNames = [ "eu.nixbuild.net" ];
+      publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPIQCZc54poJ8vqawd8TraNryQeJnvH1eLpIDgbiqymM";
+    };
+  };
 
   programs.zsh.enable = true;
 
