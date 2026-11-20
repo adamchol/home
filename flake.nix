@@ -33,7 +33,7 @@
     vast-cli.url = "github:dialohq/vast-cli.nix/69269ebd7fbaf9cee0169aae58af89e352392483";
     vast-cli.inputs.nixpkgs.follows = "nixpkgs";
     aws-google-oidc.url = "github:dialohq/aws-google-oidc";
-    dirigent.url = "github:adamchol/dirigent-0/v0.1.12";
+    dirigent.url = "github:adamchol/dirigent-0/v0.1.17";
   };
 
   outputs =

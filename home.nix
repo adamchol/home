@@ -241,7 +241,7 @@ in {
     dirigent-host = {
       enable = true;
       url = "https://dirigent.adamchol.com";
-      roots = [ "~/adamchol/master" ];
+      roots = [ "~/dirigent-workspace" ];
       slots = 1;
       players = "http://dirigent-control.caracal-piano.ts.net:8091";
     };

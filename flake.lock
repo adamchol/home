@@ -60,6 +60,10 @@
           "dirigent",
           "continuous-backup"
         ],
+        "crane": [
+          "dirigent",
+          "crane"
+        ],
         "dnvr": [
           "dirigent",
           "dnvr"
@@ -68,7 +72,10 @@
           "dirigent",
           "flake-parts"
         ],
-        "nix2container": "nix2container",
+        "nix2container": [
+          "dirigent",
+          "nix2container"
+        ],
         "nixpkgs": [
           "dirigent",
           "nixpkgs"
@@ -76,11 +83,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1794221289,
-        "narHash": "sha256-sdEmoW4lWf6gfO9wGLE1u8wtzYnWHVvyB/DmMzbrNxM=",
+        "lastModified": 1794953787,
+        "narHash": "sha256-jBfXN58jrWDmApoBwTL16IR0zbGl5kPB7w7Tzm5SuwA=",
         "ref": "master",
-        "rev": "95ca2bca52bf42b6a5ce4b65642b13c7551ce4db",
-        "revCount": 132,
+        "rev": "683bd5be5d31f40256bf7eca77d0192aa72bbb06",
+        "revCount": 133,
         "type": "git",
         "url": "https://github.com/dialohq/chlive"
       },
@@ -129,20 +136,21 @@
         "crane": "crane",
         "dnvr": "dnvr",
         "flake-parts": "flake-parts",
+        "nix2container": "nix2container",
         "nixpkgs": "nixpkgs_2",
         "openmig": "openmig"
       },
       "locked": {
-        "lastModified": 1794762139,
-        "narHash": "sha256-G9Ve2kcoAjSbRVAxyYQchu8f0z2oqriS2Qw58o5ggGM=",
+        "lastModified": 1795002487,
+        "narHash": "sha256-g5xuo3qWG0MxhluMciwv7ek64uq1NNT4ScdB81GMzCs=",
         "owner": "adamchol",
         "repo": "dirigent-0",
-        "rev": "4320fe88fa56be14df8447ba4f33a1c74c1345e1",
+        "rev": "94342a0f1b46b4b7c06636bcb1d86d46dfd6b2f8",
         "type": "github"
       },
       "original": {
         "owner": "adamchol",
-        "ref": "v0.1.12",
+        "ref": "v0.1.17",
         "repo": "dirigent-0",
         "type": "github"
       }
@@ -359,7 +367,6 @@
       "inputs": {
         "nixpkgs": [
           "dirigent",
-          "chlive",
           "nixpkgs"
         ]
       },
