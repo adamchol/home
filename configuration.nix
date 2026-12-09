@@ -9,6 +9,7 @@
   ];
 
   nix = {
+    package = pkgs.nixVersions.latest;
     distributedBuilds = true;
     settings = {
       experimental-features = "nix-command flakes pipe-operators";

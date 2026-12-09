@@ -46,7 +46,7 @@ in {
     astro-language-server
     tailwindcss-language-server
     vscode-langservers-extracted
-    postgres-lsp
+    postgres-language-server
 
     devenv
     ffmpeg_7
@@ -77,7 +77,7 @@ in {
     google-cloud-sdk
     dirigent.packages.${system}.cli
 
-    kubectl
+    (lib.hiPrio kubectl)
     kubelogin-oidc
     kubectl-cnpg
     kubecolor
@@ -101,12 +101,6 @@ in {
   };
   programs = {
     home-manager.enable = true;
-
-    # nixvim = {
-    #   enable = true;
-    #   defaultEditor = true;
-    #   imports = [ ./nixvim-config.nix ];
-    # };
 
     zsh = {
       enable = true;
