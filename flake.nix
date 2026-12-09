@@ -85,14 +85,14 @@
       };
 
       homeConfigurations = nixpkgs.lib.listToAttrs (
-        map (system: nixpkgs.lib.nameValuePair "adam-${system}" (linuxHome system)) linuxSystems
+        map (system: nixpkgs.lib.nameValuePair "coder-${system}" (linuxHome system)) linuxSystems
       );
 
       apps = nixpkgs.lib.genAttrs linuxSystems (system: {
         default = {
           type = "app";
-          program = "${self.homeConfigurations."adam-${system}".activationPackage}/activate";
-          meta.description = "Activate adam's home-manager configuration";
+          program = "${self.homeConfigurations."coder-${system}".activationPackage}/activate";
+          meta.description = "Activate coder's home-manager configuration";
         };
       });
 
@@ -111,7 +111,7 @@
           };
 
           environment.shells = [ pkgs.nushell ];
-          users.users.adam = {
+          users.users.coder = {
             isNormalUser = true;
             shell = pkgs.nushell;
           };
@@ -120,7 +120,7 @@
             useGlobalPkgs = true;
             useUserPackages = true;
             backupFileExtension = "before-home-manager";
-            users.adam.imports = [
+            users.coder.imports = [
               home
               (import ./home-linux.nix "sudo nixos-rebuild switch")
             ];
