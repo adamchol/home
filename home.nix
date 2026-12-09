@@ -226,7 +226,7 @@ in {
       enable = true;
       config = ''
         cmd + ctrl - w : open -a "Google Chrome"
-        cmd + ctrl - e : osascript -e 'tell application "Rex Beta" to activate'
+        cmd + ctrl - e : osascript -e 'tell application "Rex" to activate'
         cmd + ctrl - s : open -a "Spotify"
         cmd + ctrl - p : open -a "Postico 2"
         cmd + ctrl - c : open -a "Claude"
