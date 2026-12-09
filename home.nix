@@ -10,6 +10,23 @@
 }: let
   packages = pkgs.callPackage ./packages.nix {inherit pkgs vast-cli;};
   system = pkgs.stdenv.hostPlatform.system;
+  shellAliases = {
+    nv = "nvim";
+    gs = "git status";
+    kc = "kubecolor";
+    ts = "tailscale";
+    conf = "nvim /etc/nix-darwin";
+    rconf = "sudo darwin-rebuild switch";
+    ffplay = "ffplay -autoexit -nodisp";
+    py = "python3";
+    dunew = "dune build -w";
+    dunetui = "dune build -w --display tui";
+    dunex = "dune exec";
+    duneb = "dune build";
+    dunebr = "dune build --release";
+    tailscale = "/Applications/Tailscale.app/Contents/MacOS/Tailscale";
+    dr = "direnv reload";
+  };
 in {
   imports = [ dirigent.homeManagerModules.dirigent-host ];
 
@@ -99,6 +116,14 @@ in {
     EDITOR = "nvim";
     TSDK = "${pkgs.typescript}/lib/node_modules/typescript/lib";
   };
+
+  home.file."Library/Application Support/carapace/specs/kubecolor.yaml".text = ''
+    name: kubecolor
+    parsing: disabled
+    completion:
+      positionalany: ["$carapace.bridge.CarapaceBin([kubectl])"]
+  '';
+
   programs = {
     home-manager.enable = true;
 
@@ -109,28 +134,47 @@ in {
         theme = "robbyrussell";
         plugins = ["aliases"];
       };
-      shellAliases = {
-        nv = "nvim";
-        gs = "git status";
-        kc = "kubecolor";
-        ts = "tailscale";
-        ls = "ls --color=auto";
-        conf = "nvim /etc/nix-darwin";
-        rconf = "sudo darwin-rebuild switch";
-        ffplay = "ffplay -autoexit -nodisp";
-        py = "python3";
-        clear = "clear && printf '\\e[3J'";
-        dunew = "dune build -w";
-        dunetui = "dune build -w --display tui";
-        dunex = "dune exec";
-        duneb = "dune build";
-        dunebr = "dune build --release";
-        tailscale = "/Applications/Tailscale.app/Contents/MacOS/Tailscale";
-        dr = "direnv reload";
-      };
+      shellAliases =
+        shellAliases
+        // {
+          ls = "ls --color=auto";
+          clear = "clear && printf '\\e[3J'";
+        };
 
       initContent = builtins.readFile ./extra.sh;
     };
+
+    nushell = {
+      enable = true;
+      # stateVersion 26.05 defaults this to false; nu can't read the POSIX session scripts itself
+      loadSessionVariables = true;
+      inherit shellAliases;
+      settings.show_banner = false;
+      extraEnv = ''
+        open --raw /etc/nix-darwin/.env
+        | lines
+        | parse "{key}={value}"
+        | reduce --fold {} {|it, acc| $acc | insert $it.key ($it.value | str trim --char '"')}
+        | load-env
+      '';
+      extraConfig = ''
+        def devlimits [] { ulimit -n 65000; ulimit -s 25000; ulimit -a }
+
+        def cplocal [] {
+          let addr = (ipconfig getifaddr en0 | str trim)
+          $addr | pbcopy
+          print $"Copied ($addr) to clipboard"
+        }
+
+        def glast [] {
+          let hash = (git rev-parse HEAD | str trim)
+          $hash | pbcopy
+          print $"($hash) copied to clipboard"
+        }
+      '';
+    };
+
+    carapace.enable = true;
 
     starship = {
       enable = true;

@@ -71,8 +71,14 @@
   nixpkgs.hostPlatform = "aarch64-darwin";
   nixpkgs.config.allowUnfree = true;
 
+  environment.shells = [ pkgs.nushell ];
+  # nix-darwin only sets the login shell of users it manages
+  users.knownUsers = [ "adam" ];
   users.users.adam = {
     name = "adam";
     home = "/Users/adam";
+    uid = 501;
+    isHidden = false;
+    shell = pkgs.nushell;
   };
 }
