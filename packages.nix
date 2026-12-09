@@ -3,8 +3,6 @@
   vast-cli,
   ...
 }: rec {
-  cf = pkgs.callPackage ./pkgs/cf {};
-
   vastai-refresh-hosts = pkgs.writeShellScriptBin "vastai-refresh-hosts" ''
     mkdir -p ~/.vastai/ssh
     ${

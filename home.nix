@@ -91,7 +91,7 @@ in {
     numtide-llms.packages.${system}.codex
     numtide-llms.packages.${system}.pi
     packages.vastai-up
-    packages.cf
+    cf
     vast-cli.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
