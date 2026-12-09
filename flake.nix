@@ -37,6 +37,7 @@
   outputs =
     {
       self,
+      nixpkgs,
       nix-darwin,
       home-manager,
       numtide-llms,
@@ -47,6 +48,23 @@
     } @ inputs:
     let
       flake_self = self;
+      home = import ./home.nix { inherit numtide-llms vast-cli aws-google-oidc dirigent; };
+      linuxSystems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
+      linuxHome =
+        system:
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = import nixpkgs {
+            inherit system;
+            config.allowUnfree = true;
+          };
+          modules = [
+            home
+            (import ./home-linux.nix "nix run --refresh github:adamchol/home")
+          ];
+        };
     in
     {
       darwinConfigurations."MacDonald" = nix-darwin.lib.darwinSystem {
@@ -57,10 +75,56 @@
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.backupFileExtension = "before-home-manager";
-            home-manager.users.adam = import ./home.nix { inherit numtide-llms vast-cli aws-google-oidc dirigent; };
+            home-manager.users.adam.imports = [
+              home
+              (import ./home-darwin.nix { inherit dirigent; })
+            ];
           }
         ];
         specialArgs = { inherit flake_self; };
       };
+
+      homeConfigurations = nixpkgs.lib.listToAttrs (
+        map (system: nixpkgs.lib.nameValuePair "adam-${system}" (linuxHome system)) linuxSystems
+      );
+
+      apps = nixpkgs.lib.genAttrs linuxSystems (system: {
+        default = {
+          type = "app";
+          program = "${self.homeConfigurations."adam-${system}".activationPackage}/activate";
+          meta.description = "Activate adam's home-manager configuration";
+        };
+      });
+
+      nixosModules.default =
+        { pkgs, ... }:
+        let
+          inherit ((import ./flake.nix).nixConfig) extra-substituters extra-trusted-public-keys;
+        in
+        {
+          imports = [ home-manager.nixosModules.home-manager ];
+
+          nixpkgs.config.allowUnfree = true;
+          nix.settings = {
+            substituters = extra-substituters;
+            trusted-public-keys = extra-trusted-public-keys;
+          };
+
+          environment.shells = [ pkgs.nushell ];
+          users.users.adam = {
+            isNormalUser = true;
+            shell = pkgs.nushell;
+          };
+
+          home-manager = {
+            useGlobalPkgs = true;
+            useUserPackages = true;
+            backupFileExtension = "before-home-manager";
+            users.adam.imports = [
+              home
+              (import ./home-linux.nix "sudo nixos-rebuild switch")
+            ];
+          };
+        };
     };
 }

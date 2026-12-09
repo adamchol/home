@@ -13,7 +13,3 @@ glast() {
 }
 
 compdef kubecolor=kubectl
-
-set -a
-source /etc/nix-darwin/.env
-set +a

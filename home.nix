@@ -4,19 +4,24 @@
   aws-google-oidc,
   dirigent,
 }: {
+  config,
   pkgs,
   lib,
   ...
 }: let
   packages = pkgs.callPackage ./packages.nix {inherit pkgs vast-cli;};
   system = pkgs.stdenv.hostPlatform.system;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
+  configDir =
+    if isDarwin
+    then "/etc/nix-darwin"
+    else "${config.xdg.configHome}/home";
   shellAliases = {
     nv = "nvim";
     gs = "git status";
     kc = "kubecolor";
     ts = "tailscale";
-    conf = "nvim /etc/nix-darwin";
-    rconf = "sudo darwin-rebuild switch";
+    conf = "nvim ${configDir}";
     ffplay = "ffplay -autoexit -nodisp";
     py = "python3";
     dunew = "dune build -w";
@@ -24,12 +29,9 @@
     dunex = "dune exec";
     duneb = "dune build";
     dunebr = "dune build --release";
-    tailscale = "/Applications/Tailscale.app/Contents/MacOS/Tailscale";
     dr = "direnv reload";
   };
 in {
-  imports = [ dirigent.homeManagerModules.dirigent-host ];
-
   home.stateVersion = "26.05";
 
   nix.registry = {
@@ -40,14 +42,6 @@ in {
         repo = "flaket";
         rev = "d0d36c517410d78b969e67b8f85f586c7e8e63ad";
         type = "github";
-      };
-    };
-
-    eio = {
-      exact = true;
-      to = {
-        type = "path";
-        path = "/private/etc/nix-darwin/flakes/eio";
       };
     };
   };
@@ -87,7 +81,7 @@ in {
     mkcert
     duckdb
     neovim
-    nodejs_24
+    nodejs_26
     bun
     clickhouse
     _1password-cli
@@ -117,7 +111,11 @@ in {
     TSDK = "${pkgs.typescript}/lib/node_modules/typescript/lib";
   };
 
-  home.file."Library/Application Support/carapace/specs/kubecolor.yaml".text = ''
+  home.file."${
+    if isDarwin
+    then "Library/Application Support"
+    else ".config"
+  }/carapace/specs/kubecolor.yaml".text = ''
     name: kubecolor
     parsing: disabled
     completion:
@@ -141,7 +139,14 @@ in {
           clear = "clear && printf '\\e[3J'";
         };
 
-      initContent = builtins.readFile ./extra.sh;
+      initContent = ''
+        ${builtins.readFile ./extra.sh}
+        if [ -f ${configDir}/.env ]; then
+          set -a
+          source ${configDir}/.env
+          set +a
+        fi
+      '';
     };
 
     nushell = {
@@ -151,26 +156,16 @@ in {
       inherit shellAliases;
       settings.show_banner = false;
       extraEnv = ''
-        open --raw /etc/nix-darwin/.env
-        | lines
-        | parse "{key}={value}"
-        | reduce --fold {} {|it, acc| $acc | insert $it.key ($it.value | str trim --char '"')}
-        | load-env
+        if ("${configDir}/.env" | path exists) {
+          open --raw ${configDir}/.env
+          | lines
+          | parse "{key}={value}"
+          | reduce --fold {} {|it, acc| $acc | insert $it.key ($it.value | str trim --char '"')}
+          | load-env
+        }
       '';
       extraConfig = ''
         def devlimits [] { ulimit -n 65000; ulimit -s 25000; ulimit -a }
-
-        def cplocal [] {
-          let addr = (ipconfig getifaddr en0 | str trim)
-          $addr | pbcopy
-          print $"Copied ($addr) to clipboard"
-        }
-
-        def glast [] {
-          let hash = (git rev-parse HEAD | str trim)
-          $hash | pbcopy
-          print $"($hash) copied to clipboard"
-        }
       '';
     };
 
@@ -262,27 +257,6 @@ in {
           output = "json";
         };
       };
-    };
-  };
-
-  services = {
-    skhd = {
-      enable = true;
-      config = ''
-        cmd + ctrl - w : open -a "Google Chrome"
-        cmd + ctrl - e : osascript -e 'tell application "Rex" to activate'
-        cmd + ctrl - s : open -a "Spotify"
-        cmd + ctrl - p : open -a "Postico 2"
-        cmd + ctrl - c : open -a "Claude"
-      '';
-    };
-
-    dirigent-host = {
-      enable = true;
-      url = "https://dirigent.adamchol.com";
-      roots = [ "~/dirigent-workspace" ];
-      slots = 1;
-      players = "http://dirigent-control.caracal-piano.ts.net:8091";
     };
   };
 }
