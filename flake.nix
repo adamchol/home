@@ -59,6 +59,7 @@
           pkgs = import nixpkgs {
             inherit system;
             config.allowUnfree = true;
+            overlays = [ (import ./neovim.nix) ];
           };
           modules = [
             home
@@ -105,6 +106,7 @@
           imports = [ home-manager.nixosModules.home-manager ];
 
           nixpkgs.config.allowUnfree = true;
+          nixpkgs.overlays = [ (import ./neovim.nix) ];
           nix.settings = {
             substituters = extra-substituters;
             trusted-public-keys = extra-trusted-public-keys;

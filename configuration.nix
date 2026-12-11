@@ -70,6 +70,7 @@
 
   nixpkgs.hostPlatform = "aarch64-darwin";
   nixpkgs.config.allowUnfree = true;
+  nixpkgs.overlays = [ (import ./neovim.nix) ];
 
   environment.shells = [ pkgs.nushell ];
   # nix-darwin only sets the login shell of users it manages
